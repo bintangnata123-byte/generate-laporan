@@ -287,7 +287,7 @@
           <!-- Target MAUNG -->
           <div class="p-2.5 rounded-lg bg-amber-50/70 border border-amber-200 space-y-2">
             <div class="flex items-center justify-between">
-              <span class="font-bold text-amber-900 text-[11px]">Pilihan MAUNG (TKA 60% : Rapor 40%)</span>
+              <span class="font-bold text-amber-900 text-[11px]">Pilihan MAUNG (TKA 40% : Rapor 60%)</span>
               <select id="selMaung" class="px-2 py-1 rounded border border-amber-300 bg-white text-[11px] font-medium">
                 <option value="">-- Pilih Preset --</option>
               </select>
@@ -466,7 +466,7 @@
               <span class="w-4 h-4 rounded bg-emerald-600 text-white inline-flex items-center justify-center text-[9px]">3</span>
               Rekap Nilai Rapor 5 Semester
             </h3>
-            <span class="text-[9px] text-slate-500">Basis perhitungan Modal Rapor (MAUNG 40% • Non-MAUNG 50%)</span>
+            <span class="text-[9px] text-slate-500">Basis perhitungan Modal Rapor (Bobot 40% TKA : 60% Rapor)</span>
           </div>
 
           <div class="grid grid-cols-7 border border-slate-200 rounded-lg overflow-hidden text-center bg-white">
@@ -690,7 +690,7 @@
         html += `
           <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
             <div class="flex items-center justify-between">
-              <span class="font-bold text-slate-800 text-[11px]">Non-MAUNG Pilihan ${i} (50% : 50%)</span>
+              <span class="font-bold text-slate-800 text-[11px]">Non-MAUNG Pilihan ${i} (TKA 40% : Rapor 60%)</span>
               <select id="selNm${i}" class="px-2 py-1 rounded border border-slate-300 bg-white text-[11px] max-w-[160px]">
                 <option value="">-- Pilih Preset --</option>
               </select>
@@ -796,8 +796,8 @@
     }
 
     function calculateSchoolProbability(name, pgScore, rerataScore, kuotaNum, total5Smt, tkaTotal200, isMaung) {
-      const bobotRapor = isMaung ? 0.40 : 0.50;
-      const bobotTka = isMaung ? 0.60 : 0.50;
+      const bobotRapor = 0.60;
+      const bobotTka = 0.40;
 
       const modalRapor = +(total5Smt * bobotRapor).toFixed(2);
       const poinTka = +(tkaTotal200 * bobotTka).toFixed(2);
@@ -914,7 +914,7 @@
       // Kolom 4: Target Sekolah (1 MAUNG + 3 Non-MAUNG)
       const schools = [];
       schools.push({
-        label: "TARGET MAUNG (60% TKA : 40% Rapor)",
+        label: "TARGET MAUNG (40% TKA : 60% Rapor)",
         ...calculateSchoolProbability(
           document.getElementById("inMaungName").value.trim() || "Sekolah MAUNG",
           document.getElementById("inMaungPG").value,
@@ -928,7 +928,7 @@
 
       for (let i = 1; i <= 3; i++) {
         schools.push({
-          label: `NON-MAUNG PILIHAN ${i} (50% TKA : 50% Rapor)`,
+          label: `NON-MAUNG PILIHAN ${i} (40% TKA : 60% Rapor)`,
           ...calculateSchoolProbability(
             document.getElementById(`inNm${i}Name`).value.trim() || `SMA Pilihan ${i}`,
             document.getElementById(`inNm${i}PG`).value,
