@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator Laporan 1 Lembar A4 — Diagnostik & Target SMA</title>
+
+  <!-- Tailwind CSS Lokal (100% Offline) -->
+  <script src="assets/vendor/tailwindcss.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Segoe UI', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Segoe UI', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: #e2e8f0;
+      color: #0f172a;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Ukuran tepat 1 lembar A4 Portrait */
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      max-height: 297mm;
+      background: #ffffff;
+      padding: 10mm 11mm;
+      box-sizing: border-box;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Scrollbar rapi untuk panel input */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      html, body {
+        width: 210mm;
+        height: 297mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .preview-wrapper {
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+        display: block !important;
+      }
+      .a4-sheet {
+        width: 210mm !important;
+        height: 297mm !important;
+        max-height: 297mm !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP BAR (Tidak ikut tercetak) -->
+  <header class="no-print bg-slate-900 text-white sticky top-0 z-30 border-b border-slate-800 shadow-sm">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-display font-extrabold text-sm">
+          A4
+        </div>
+        <div>
+          <h1 class="text-sm font-bold leading-tight">Generator Laporan 1 Lembar A4 (PDF)</h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Pemetaan Kemampuan Dasar, Rapor 5 Semester & Probabilitas Target SMA (MAUNG + 3 Non-MAUNG)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="toggleSidebarBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">
+          <span id="toggleSidebarText">Sembunyikan Form</span>
+        </button>
+        <button id="printPdfBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+          </svg>
+          <span>Cetak / Simpan PDF (1 Lembar A4)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 max-w-[1600px] w-full mx-auto flex flex-col lg:flex-row">
+
+    <!-- PANEL INPUT KIRI (Tidak ikut tercetak) -->
+    <aside id="inputSidebar" class="no-print w-full lg:w-[430px] shrink-0 bg-white border-r border-slate-200 flex flex-col max-h-[calc(100vh-56px)]">
+      <div class="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">Panel Input & Template Data</h2>
+          <p class="text-[11px] text-slate-500">Perubahan langsung tampil di pratinjau A4 sebelah kanan</p>
+        </div>
+        <button id="resetBtn" type="button" class="text-[11px] font-semibold text-rose-600 hover:bg-rose-50 px-2 py-1 rounded border border-rose-200 cursor-pointer">
+          Reset
+        </button>
+      </div>
+
+      <div class="p-4 space-y-5 overflow-y-auto flex-1 text-xs">
+
+        <!-- ISI OTOMATIS VIA COPY-PASTE -->
+        <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-emerald-900 text-[11px] uppercase tracking-wider">Isi Otomatis (Paste Data)</span>
+            <button id="fillExamplePasteBtn" type="button" class="text-[10px] font-semibold text-emerald-700 hover:underline cursor-pointer">
+              Isi Contoh
+            </button>
+          </div>
+          <p class="text-[10px] text-emerald-800 leading-snug">
+            Format: <strong>Nama  Sem1  Sem2  Sem3  Sem4  Sem5  MAUNG  Non-MAUNG || Hitung Cepat  Aljabar  Logika</strong>
+          </p>
+          <textarea id="quickPasteInput" rows="2" class="w-full px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white text-[11px] focus:ring-2 focus:ring-emerald-500 outline-none" placeholder="Contoh: Mahatma Dyandra	96	97	96	97	97	SMAN 3 Bandung	SMAN 8 Bandung || 100%	100%	100%"></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <span id="quickPasteStatus" class="text-[10px] font-medium text-emerald-700 truncate"></span>
+            <button id="applyQuickPasteBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shrink-0 cursor-pointer">
+              Proses &amp; Isi Otomatis
+            </button>
+          </div>
+        </div>
+
+        <!-- TEMPLATE OTOMATIS -->
+        <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-indigo-900 text-[11px] uppercase tracking-wider">Template Cepat (Isi Otomatis)</span>
+            <span class="text-[10px] text-indigo-600 font-medium">Bisa diedit manual</span>
+          </div>
+          <div class="flex gap-2">
+            <select id="templatePreset" class="flex-1 px-2.5 py-1.5 rounded-lg border border-indigo-300 bg-white text-xs font-medium text-slate-800 outline-none">
+              <option value="unggul">Template 1: Siswa Siap Tempur (Skor Tinggi)</option>
+              <option value="potensi_aljabar">Template 2: Hitung Cepat Kuat, Perlu Penguatan Aljabar</option>
+              <option value="seimbang">Template 3: Kemampuan Seimbang (Target Menengah)</option>
+              <option value="pondasi">Template 4: Butuh Penguatan Pondasi Dasar</option>
+            </select>
+            <button id="applyTemplateBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shrink-0 cursor-pointer">
+              Terapkan
+            </button>
+          </div>
+        </div>
+
+        <!-- KOLOM 1: IDENTITAS DIRI -->
+        <div class="space-y-2.5">
+          <div class="font-bold text-slate-800 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded bg-slate-800 text-white flex items-center justify-center text-[10px]">1</span>
+            Kolom 1 — Identitas Diri
+          </div>
+          <div class="grid grid-cols-1 gap-2">
+            <div>
+              <label class="block font-medium text-slate-600 mb-0.5">Nama Lengkap Siswa</label>
+              <input type="text" id="inName" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Contoh: Raka Pratama Wijaya" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-medium text-slate-600 mb-0.5">Asal Sekolah SMP</label>
+                <input type="text" id="inSchool" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="SMPN 2 Bandung" />
+              </div>
+              <div>
+                <label class="block font-medium text-slate-600 mb-0.5">Tanggal Laporan</label>
+                <input type="date" id="inDate" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-slate-200" />
+
+        <!-- KOLOM 2: IDENTIFIKASI KEMAMPUAN DASAR -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="font-bold text-blue-700 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded bg-blue-600 text-white flex items-center justify-center text-[10px]">2</span>
+              Kolom 2 — Kemampuan Dasar
+            </div>
+            <label class="inline-flex items-center gap-1 text-[11px] text-slate-600 cursor-pointer">
+              <input type="checkbox" id="autoNoteToggle" checked class="rounded text-indigo-600" />
+              <span>Deskripsi otomatis</span>
+            </label>
+          </div>
+
+          <!-- Bagian 1 -->
+          <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-700">Bagian 1: Hitung Cepat</span>
+              <input type="number" id="inBag1Score" min="0" max="100" class="w-16 px-2 py-1 text-right font-bold rounded border border-slate-300 bg-white" />
+            </div>
+            <textarea id="inBag1Note" rows="2" class="w-full px-2 py-1 rounded border border-slate-300 bg-white text-[11px]" placeholder="Catatan/deskripsi Bagian 1..."></textarea>
+          </div>
+
+          <!-- Bagian 2 -->
+          <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-700">Bagian 2: Aljabar &amp; Konsep</span>
+              <input type="number" id="inBag2Score" min="0" max="100" class="w-16 px-2 py-1 text-right font-bold rounded border border-slate-300 bg-white" />
+            </div>
+            <textarea id="inBag2Note" rows="2" class="w-full px-2 py-1 rounded border border-slate-300 bg-white text-[11px]" placeholder="Catatan/deskripsi Bagian 2..."></textarea>
+          </div>
+
+          <!-- Bagian 3 -->
+          <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-700">Bagian 3: Penalaran Logika</span>
+              <input type="number" id="inBag3Score" min="0" max="100" class="w-16 px-2 py-1 text-right font-bold rounded border border-slate-300 bg-white" />
+            </div>
+            <textarea id="inBag3Note" rows="2" class="w-full px-2 py-1 rounded border border-slate-300 bg-white text-[11px]" placeholder="Catatan/deskripsi Bagian 3..."></textarea>
+          </div>
+        </div>
+
+        <hr class="border-slate-200" />
+
+        <!-- KOLOM 3: NILAI RAPOR 5 SEMESTER -->
+        <div class="space-y-2.5">
+          <div class="font-bold text-emerald-700 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded bg-emerald-600 text-white flex items-center justify-center text-[10px]">3</span>
+            Kolom 3 — Rapor 5 Semester (0–100)
+          </div>
+          <div class="grid grid-cols-5 gap-1.5">
+            <div>
+              <label class="block text-center text-[10px] font-semibold text-slate-600 mb-0.5">Smt 1</label>
+              <input type="number" id="inSmt1" min="0" max="100" step="0.1" class="w-full px-1.5 py-1.5 text-center font-bold rounded-lg border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-center text-[10px] font-semibold text-slate-600 mb-0.5">Smt 2</label>
+              <input type="number" id="inSmt2" min="0" max="100" step="0.1" class="w-full px-1.5 py-1.5 text-center font-bold rounded-lg border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-center text-[10px] font-semibold text-slate-600 mb-0.5">Smt 3</label>
+              <input type="number" id="inSmt3" min="0" max="100" step="0.1" class="w-full px-1.5 py-1.5 text-center font-bold rounded-lg border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-center text-[10px] font-semibold text-slate-600 mb-0.5">Smt 4</label>
+              <input type="number" id="inSmt4" min="0" max="100" step="0.1" class="w-full px-1.5 py-1.5 text-center font-bold rounded-lg border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-center text-[10px] font-semibold text-slate-600 mb-0.5">Smt 5</label>
+              <input type="number" id="inSmt5" min="0" max="100" step="0.1" class="w-full px-1.5 py-1.5 text-center font-bold rounded-lg border border-slate-300" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5 text-[11px]">
+            <span>Total 5 Smt: <strong id="lblTotal5Smt" class="text-emerald-800">0</strong> / 500</span>
+            <span>Rata-rata: <strong id="lblAvg5Smt" class="text-emerald-800">0</strong></span>
+          </div>
+        </div>
+
+        <hr class="border-slate-200" />
+
+        <!-- KOLOM 4: TARGET SEKOLAH (1 MAUNG + 3 NON-MAUNG) -->
+        <div class="space-y-3">
+          <div class="font-bold text-amber-700 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded bg-amber-600 text-white flex items-center justify-center text-[10px]">4</span>
+            Kolom 4 — Target Sekolah (1 MAUNG + 3 Non-MAUNG)
+          </div>
+
+          <!-- Target MAUNG -->
+          <div class="p-2.5 rounded-lg bg-amber-50/70 border border-amber-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-amber-900 text-[11px]">Pilihan MAUNG (TKA 60% : Rapor 40%)</span>
+              <select id="selMaung" class="px-2 py-1 rounded border border-amber-300 bg-white text-[11px] font-medium">
+                <option value="">-- Pilih Preset --</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <div class="col-span-2">
+                <label class="block text-[10px] text-slate-600">Nama SMA</label>
+                <input type="text" id="inMaungName" class="w-full px-2 py-1 rounded border border-slate-300 bg-white font-semibold" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-600">Kuota</label>
+                <input type="number" id="inMaungKuota" class="w-full px-2 py-1 rounded border border-slate-300 bg-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-600">Passing Gr.</label>
+                <input type="number" step="0.01" id="inMaungPG" class="w-full px-2 py-1 rounded border border-slate-300 bg-white font-bold" />
+              </div>
+            </div>
+            <input type="hidden" id="inMaungRerata" />
+          </div>
+
+          <!-- Target Non-MAUNG 1, 2, 3 -->
+          <div id="nonMaungInputsContainer" class="space-y-2"></div>
+        </div>
+
+        <hr class="border-slate-200" />
+
+        <!-- KOLOM 5: PENGKELASAN SISWA SEMESTER DEPAN -->
+        <div class="space-y-2">
+          <div class="font-bold text-cyan-700 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded bg-cyan-600 text-white flex items-center justify-center text-[10px]">5</span>
+            Kolom 5 — Pengkelasan Semester Depan
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="inClassGroup" value="9A" class="peer sr-only" />
+              <div class="text-center py-2 px-2 rounded-lg border border-slate-300 bg-white font-bold text-slate-700 peer-checked:bg-cyan-600 peer-checked:text-white peer-checked:border-cyan-600 transition">
+                Kelas 9A
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="inClassGroup" value="9B" class="peer sr-only" checked />
+              <div class="text-center py-2 px-2 rounded-lg border border-slate-300 bg-white font-bold text-slate-700 peer-checked:bg-cyan-600 peer-checked:text-white peer-checked:border-cyan-600 transition">
+                Kelas 9B
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="inClassGroup" value="9C" class="peer sr-only" />
+              <div class="text-center py-2 px-2 rounded-lg border border-slate-300 bg-white font-bold text-slate-700 peer-checked:bg-cyan-600 peer-checked:text-white peer-checked:border-cyan-600 transition">
+                Kelas 9C
+              </div>
+            </label>
+          </div>
+          <input type="text" id="inClassNote" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] outline-none focus:ring-2 focus:ring-cyan-500" placeholder="Keterangan penempatan kelas (opsional)..." />
+        </div>
+
+        <hr class="border-slate-200" />
+
+        <!-- KOLOM 6: CATATAN ORANG TUA -->
+        <div class="space-y-2 pb-4">
+          <div class="font-bold text-purple-700 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded bg-purple-600 text-white flex items-center justify-center text-[10px]">6</span>
+            Kolom 6 — Catatan Orang Tua Siswa
+          </div>
+          <textarea id="inParentNote" rows="3" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-purple-500 outline-none text-xs" placeholder="Isi tanggapan/komitmen orang tua saat sesi penjelasan (atau kosongkan jika ingin ditulis tangan di kertas hasil cetak)..."></textarea>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- AREA PRATINJAU A4 KANAN -->
+    <main class="preview-wrapper flex-1 p-4 sm:p-8 overflow-auto flex justify-center items-start">
+      <div id="a4Sheet" class="a4-sheet shadow-2xl border border-slate-300 rounded-sm">
+
+        <!-- HEADER + KOLOM 1: IDENTITAS DIRI -->
+        <div>
+          <div class="bg-slate-900 text-white rounded-lg px-4 py-2.5 flex items-center justify-between">
+            <div>
+              <div class="text-[9px] uppercase tracking-widest text-indigo-300 font-bold">Laporan Diagnostik &amp; Pemetaan Target SMA 2026</div>
+              <h2 class="text-base font-display font-extrabold tracking-tight leading-tight">Profil Kemampuan Siswa &amp; Peluang Masuk Sekolah Tujuan</h2>
+            </div>
+            <div class="text-right">
+              <div class="text-[9px] text-slate-400">Tanggal Konsultasi</div>
+              <div id="outDate" class="text-xs font-bold text-white">21 Desember 2026</div>
+            </div>
+          </div>
+
+          <!-- Kolom 1 Bar -->
+          <div class="mt-2 grid grid-cols-12 gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2 items-center">
+            <div class="col-span-6">
+              <span class="text-[9px] uppercase tracking-wider font-bold text-slate-500 block">1. Identitas Siswa</span>
+              <span id="outName" class="text-sm font-display font-extrabold text-slate-900">-</span>
+            </div>
+            <div class="col-span-4 border-l border-slate-200 pl-3">
+              <span class="text-[9px] uppercase tracking-wider font-bold text-slate-500 block">Asal Sekolah SMP</span>
+              <span id="outSchool" class="text-xs font-bold text-slate-800">-</span>
+            </div>
+            <div class="col-span-2 border-l border-slate-200 pl-3 text-right">
+              <span class="text-[9px] uppercase tracking-wider font-bold text-slate-500 block">Skor Dasar</span>
+              <span id="outBasicAvgBadge" class="text-sm font-display font-extrabold text-indigo-700">0.0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- KOLOM 2: IDENTIFIKASI KEMAMPUAN DASAR (3 BAGIAN) -->
+        <div class="mt-2.5">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-[10px] font-display font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+              <span class="w-4 h-4 rounded bg-blue-600 text-white inline-flex items-center justify-center text-[9px]">2</span>
+              Identifikasi Kemampuan Dasar (Asesmen Awal)
+            </h3>
+            <span class="text-[9px] text-slate-500">Skala 0–100 • Estimasi TKA Awal: <strong id="outTkaEst" class="text-indigo-700">0.0</strong> / 200</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <!-- Bag 1 -->
+            <div class="border border-slate-200 rounded-lg p-2.5 bg-white flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[10px] font-bold text-slate-800">Bag. 1: Hitung Cepat</span>
+                  <span id="outBag1Badge" class="px-1.5 py-0.5 rounded text-[8px] font-bold bg-slate-100 text-slate-700">-</span>
+                </div>
+                <div class="mt-1 flex items-baseline justify-between">
+                  <span id="outBag1Score" class="text-lg font-display font-extrabold text-slate-900">0</span>
+                  <span class="text-[9px] text-slate-400">/ 100</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1">
+                  <div id="outBag1Bar" class="h-full bg-blue-600 rounded-full" style="width: 0%"></div>
+                </div>
+              </div>
+              <p id="outBag1Note" class="mt-1.5 text-[9.5px] leading-snug text-slate-600">-</p>
+            </div>
+
+            <!-- Bag 2 -->
+            <div class="border border-slate-200 rounded-lg p-2.5 bg-white flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[10px] font-bold text-slate-800">Bag. 2: Aljabar &amp; Konsep</span>
+                  <span id="outBag2Badge" class="px-1.5 py-0.5 rounded text-[8px] font-bold bg-slate-100 text-slate-700">-</span>
+                </div>
+                <div class="mt-1 flex items-baseline justify-between">
+                  <span id="outBag2Score" class="text-lg font-display font-extrabold text-slate-900">0</span>
+                  <span class="text-[9px] text-slate-400">/ 100</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1">
+                  <div id="outBag2Bar" class="h-full bg-blue-600 rounded-full" style="width: 0%"></div>
+                </div>
+              </div>
+              <p id="outBag2Note" class="mt-1.5 text-[9.5px] leading-snug text-slate-600">-</p>
+            </div>
+
+            <!-- Bag 3 -->
+            <div class="border border-slate-200 rounded-lg p-2.5 bg-white flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[10px] font-bold text-slate-800">Bag. 3: Penalaran Logika</span>
+                  <span id="outBag3Badge" class="px-1.5 py-0.5 rounded text-[8px] font-bold bg-slate-100 text-slate-700">-</span>
+                </div>
+                <div class="mt-1 flex items-baseline justify-between">
+                  <span id="outBag3Score" class="text-lg font-display font-extrabold text-slate-900">0</span>
+                  <span class="text-[9px] text-slate-400">/ 100</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1">
+                  <div id="outBag3Bar" class="h-full bg-blue-600 rounded-full" style="width: 0%"></div>
+                </div>
+              </div>
+              <p id="outBag3Note" class="mt-1.5 text-[9.5px] leading-snug text-slate-600">-</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- KOLOM 3: NILAI RAPOR 5 SEMESTER -->
+        <div class="mt-2.5">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-[10px] font-display font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+              <span class="w-4 h-4 rounded bg-emerald-600 text-white inline-flex items-center justify-center text-[9px]">3</span>
+              Rekap Nilai Rapor 5 Semester
+            </h3>
+            <span class="text-[9px] text-slate-500">Basis perhitungan Modal Rapor (MAUNG 40% • Non-MAUNG 50%)</span>
+          </div>
+
+          <div class="grid grid-cols-7 border border-slate-200 rounded-lg overflow-hidden text-center bg-white">
+            <div class="p-1.5 border-r border-slate-200">
+              <div class="text-[9px] font-semibold text-slate-500">Semester 1</div>
+              <div id="outSmt1" class="text-sm font-display font-bold text-slate-900 mt-0.5">0</div>
+            </div>
+            <div class="p-1.5 border-r border-slate-200">
+              <div class="text-[9px] font-semibold text-slate-500">Semester 2</div>
+              <div id="outSmt2" class="text-sm font-display font-bold text-slate-900 mt-0.5">0</div>
+            </div>
+            <div class="p-1.5 border-r border-slate-200">
+              <div class="text-[9px] font-semibold text-slate-500">Semester 3</div>
+              <div id="outSmt3" class="text-sm font-display font-bold text-slate-900 mt-0.5">0</div>
+            </div>
+            <div class="p-1.5 border-r border-slate-200">
+              <div class="text-[9px] font-semibold text-slate-500">Semester 4</div>
+              <div id="outSmt4" class="text-sm font-display font-bold text-slate-900 mt-0.5">0</div>
+            </div>
+            <div class="p-1.5 border-r border-slate-200">
+              <div class="text-[9px] font-semibold text-slate-500">Semester 5</div>
+              <div id="outSmt5" class="text-sm font-display font-bold text-slate-900 mt-0.5">0</div>
+            </div>
+            <div class="p-1.5 border-r border-emerald-200 bg-emerald-50/70">
+              <div class="text-[9px] font-bold text-emerald-700">Total 5 Smt</div>
+              <div id="outTotal5Smt" class="text-sm font-display font-extrabold text-emerald-900 mt-0.5">0.0</div>
+            </div>
+            <div class="p-1.5 bg-indigo-50/80">
+              <div class="text-[9px] font-bold text-indigo-700">Rata-Rata</div>
+              <div id="outAvg5Smt" class="text-sm font-display font-extrabold text-indigo-900 mt-0.5">0.0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KOLOM 4: TARGET SEKOLAH (1 MAUNG + 3 NON-MAUNG) & PROBABILITAS -->
+        <div class="mt-2.5 flex-1 flex flex-col justify-start">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-[10px] font-display font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+              <span class="w-4 h-4 rounded bg-amber-600 text-white inline-flex items-center justify-center text-[9px]">4</span>
+              Pemetaan Target Sekolah &amp; Probabilitas Masuk (1 MAUNG + 3 Non-MAUNG)
+            </h3>
+            <span class="text-[9px] text-slate-500">Acuan Data Passing Grade &amp; Kuota PCMB 2026</span>
+          </div>
+
+          <div id="outSchoolsContainer" class="space-y-1.5">
+            <!-- Diisi dinamis oleh JS -->
+          </div>
+        </div>
+
+        <!-- KOLOM 5: PENGKELASAN SISWA SEMESTER DEPAN (9A, 9B, 9C) -->
+        <div class="mt-2">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-[10px] font-display font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+              <span class="w-4 h-4 rounded bg-cyan-600 text-white inline-flex items-center justify-center text-[9px]">5</span>
+              Pengkelasan Siswa Semester Depan (9A / 9B / 9C)
+            </h3>
+            <span id="outClassNote" class="text-[9px] font-medium text-cyan-800">Rekomendasi penempatan kelas belajar</span>
+          </div>
+          <div id="outClassContainer" class="grid grid-cols-3 gap-2">
+            <!-- Diisi dinamis oleh JS -->
+          </div>
+        </div>
+
+        <!-- KOLOM 6: CATATAN ORANG TUA SISWA -->
+        <div class="mt-2 pt-2 border-t border-slate-200">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-[10px] font-display font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+              <span class="w-4 h-4 rounded bg-purple-600 text-white inline-flex items-center justify-center text-[9px]">6</span>
+              Catatan &amp; Tanggapan Orang Tua Siswa (Saat Sesi Penjelasan)
+            </h3>
+            <span class="text-[9px] text-slate-400">Diisi oleh Orang Tua / Wali</span>
+          </div>
+
+          <div id="outParentNoteBox" class="border border-slate-300 rounded-lg p-2 bg-slate-50/50 min-h-[54px]">
+            <!-- Jika terisi, tampilkan teks; jika kosong, tampilkan garis tulis tangan -->
+          </div>
+
+          <div class="mt-1.5 grid grid-cols-2 gap-8 text-[9.5px] text-slate-600 px-2">
+            <div>
+              <span>Mengetahui, Orang Tua / Wali Siswa</span>
+              <div class="mt-5 border-b border-slate-400 w-44"></div>
+              <span class="text-[8.5px] text-slate-400">Nama Terang &amp; Tanda Tangan</span>
+            </div>
+            <div class="text-right flex flex-col items-end">
+              <span>Siswa</span>
+              <div class="mt-5 border-b border-slate-400 w-44"></div>
+              <span id="outSignStudent" class="text-[9px] font-semibold text-slate-700 mt-0.5">-</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // DATA SEKOLAH RESMI (Sama dengan dashboard utama)
+    const MAUNG_SCHOOLS = [
+      { name: "SMAN 3 Bandung", kuota: 86, rerata: 291.00, passingGrade: 291.00 },
+      { name: "SMAN 5 Bandung", kuota: 95, rerata: 288.00, passingGrade: 288.00 }
+    ];
+
+    const NON_MAUNG_SCHOOLS = [
+      { name: "SMAN 8 Bandung", kuota: 74, rerata: 321.06, passingGrade: 317.38 },
+      { name: "SMAN 2 Bandung", kuota: 64, rerata: 317.26, passingGrade: 312.50 },
+      { name: "SMAN 1 Bandung", kuota: 59, rerata: 317.05, passingGrade: 312.10 },
+      { name: "SMAN 20 Bandung", kuota: 62, rerata: 315.45, passingGrade: 311.90 },
+      { name: "SMAN 12 Bandung", kuota: 96, rerata: 313.42, passingGrade: 309.38 },
+      { name: "SMAN 4 Bandung", kuota: 57, rerata: 313.05, passingGrade: 309.21 },
+      { name: "SMAN 24 Bandung", kuota: 81, rerata: 312.27, passingGrade: 307.46 },
+      { name: "SMAN 22 Bandung", kuota: 87, rerata: 310.07, passingGrade: 307.33 },
+      { name: "SMAN 9 Bandung", kuota: 43, rerata: 308.65, passingGrade: 304.67 },
+      { name: "SMAN 23 Bandung", kuota: 72, rerata: 307.82, passingGrade: 304.38 },
+      { name: "SMAN 11 Bandung", kuota: 88, rerata: 307.42, passingGrade: 303.92 },
+      { name: "SMAN 10 Bandung", kuota: 54, rerata: 306.62, passingGrade: 302.87 },
+      { name: "SMAN 14 Bandung", kuota: 68, rerata: 305.45, passingGrade: 301.60 },
+      { name: "SMAN 7 Bandung", kuota: 72, rerata: 303.90, passingGrade: 301.40 },
+      { name: "SMAN 6 Bandung", kuota: 64, rerata: 304.09, passingGrade: 300.60 },
+      { name: "SMAN 16 Bandung", kuota: 59, rerata: 301.49, passingGrade: 298.35 },
+      { name: "SMAN 13 Bandung", kuota: 72, rerata: 300.95, passingGrade: 296.95 },
+      { name: "SMAN 25 Bandung", kuota: 89, rerata: 302.04, passingGrade: 296.83 },
+      { name: "SMAN 15 Bandung", kuota: 86, rerata: 301.96, passingGrade: 296.60 },
+      { name: "SMAN 26 Bandung", kuota: 65, rerata: 301.58, passingGrade: 296.47 },
+      { name: "SMAN 28 Bandung", kuota: 25, rerata: 299.55, passingGrade: 296.10 },
+      { name: "SMAN 19 Bandung", kuota: 82, rerata: 300.78, passingGrade: 295.06 },
+      { name: "SMAN 27 Bandung", kuota: 78, rerata: 297.52, passingGrade: 293.13 },
+      { name: "SMAN 17 Bandung", kuota: 72, rerata: 296.45, passingGrade: 291.78 },
+      { name: "SMAN 21 Bandung", kuota: 100, rerata: 295.29, passingGrade: 289.71 },
+      { name: "SMAN 18 Bandung", kuota: 97, rerata: 294.75, passingGrade: 289.62 },
+      { name: "SMAN 29 Bandung", kuota: 22, rerata: 294.35, passingGrade: 289.05 }
+    ];
+
+    // TEMPLATE PRESETS
+    const TEMPLATES = {
+      unggul: {
+        name: "Nadia Azzahra Putri",
+        school: "SMPN 5 Bandung",
+        bag1Score: 88,
+        bag2Score: 84,
+        bag3Score: 86,
+        smt: [88.5, 89.0, 89.4, 90.0, 90.5],
+        maung: MAUNG_SCHOOLS[0],
+        nm: [NON_MAUNG_SCHOOLS[0], NON_MAUNG_SCHOOLS[1], NON_MAUNG_SCHOOLS[4]],
+        classGroup: "9A",
+        classNote: "Fokus pendalaman soal HOTS & akselerasi target SMA unggulan.",
+        parentNote: ""
+      },
+      potensi_aljabar: {
+        name: "Raka Pratama Wijaya",
+        school: "SMPN 2 Bandung",
+        bag1Score: 82,
+        bag2Score: 62,
+        bag3Score: 76,
+        smt: [83.0, 84.0, 84.5, 85.0, 86.0],
+        maung: MAUNG_SCHOOLS[1],
+        nm: [NON_MAUNG_SCHOOLS[4], NON_MAUNG_SCHOOLS[10], NON_MAUNG_SCHOOLS[16]],
+        classGroup: "9B",
+        classNote: "Fokus penguatan konsep Aljabar & strategi pengerjaan TKA.",
+        parentNote: ""
+      },
+      seimbang: {
+        name: "Fajar Nugraha",
+        school: "SMPN 13 Bandung",
+        bag1Score: 74,
+        bag2Score: 72,
+        bag3Score: 75,
+        smt: [82.0, 82.5, 83.0, 83.5, 84.0],
+        maung: MAUNG_SCHOOLS[1],
+        nm: [NON_MAUNG_SCHOOLS[11], NON_MAUNG_SCHOOLS[17], NON_MAUNG_SCHOOLS[21]],
+        classGroup: "9B",
+        classNote: "Fokus konsistensi latihan terstruktur & peningkatan akurasi.",
+        parentNote: ""
+      },
+      pondasi: {
+        name: "Dimas Arya Saputra",
+        school: "SMP Taruna Bakti",
+        bag1Score: 60,
+        bag2Score: 54,
+        bag3Score: 62,
+        smt: [79.5, 80.0, 80.5, 81.0, 81.5],
+        maung: MAUNG_SCHOOLS[1],
+        nm: [NON_MAUNG_SCHOOLS[18], NON_MAUNG_SCHOOLS[22], NON_MAUNG_SCHOOLS[24]],
+        classGroup: "9C",
+        classNote: "Fokus pemantapan pondasi konsep dasar & drill bertahap.",
+        parentNote: ""
+      }
+    };
+
+    function autoDescribeSkill(part, score) {
+      if (part === 1) {
+        if (score >= 80) return "Kecepatan & ketelitian operasi hitung sangat baik; siap mengerjakan soal bertingkat.";
+        if (score >= 65) return "Operasi hitung dasar cukup baik, namun perlu meningkatkan ketelitian saat berpacu dengan waktu.";
+        return "Masih sering terkendala di perhitungan dasar; perlu latihan drill aritmatika rutin.";
+      }
+      if (part === 2) {
+        if (score >= 80) return "Pemahaman konsep aljabar, persamaan, dan pemodelan soal cerita sudah kuat.";
+        if (score >= 65) return "Konsep dasar aljabar cukup dipahami, perlu pembiasaan pada soal cerita & variasi rumus.";
+        return "Perlu penguatan konsep aljabar & manipulasi persamaan dari dasar secara bertahap.";
+      }
+      if (score >= 80) {
+        return "Daya analisis & penalaran logis sangat baik; mampu menarik kesimpulan dari informasi kompleks.";
+      }
+      if (score >= 65) {
+        return "Penalaran logika cukup baik, namun perlu latihan tambahan pada soal HOTS & analisis pola.";
+      }
+      return "Perlu pembiasaan membaca teliti dan langkah pemecahan masalah terstruktur.";
+    }
+
+    function formatDateIndo(dateStr) {
+      if (!dateStr) return "-";
+      const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      const p = dateStr.split("-");
+      if (p.length !== 3) return dateStr;
+      return `${parseInt(p[2], 10)} ${months[parseInt(p[1], 10) - 1]} ${p[0]}`;
+    }
+
+    function buildNonMaungInputs() {
+      const container = document.getElementById("nonMaungInputsContainer");
+      let html = "";
+      for (let i = 1; i <= 3; i++) {
+        html += `
+          <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-800 text-[11px]">Non-MAUNG Pilihan ${i} (50% : 50%)</span>
+              <select id="selNm${i}" class="px-2 py-1 rounded border border-slate-300 bg-white text-[11px] max-w-[160px]">
+                <option value="">-- Pilih Preset --</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <div class="col-span-2">
+                <label class="block text-[10px] text-slate-600">Nama SMA</label>
+                <input type="text" id="inNm${i}Name" class="w-full px-2 py-1 rounded border border-slate-300 bg-white font-semibold" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-600">Kuota</label>
+                <input type="number" id="inNm${i}Kuota" class="w-full px-2 py-1 rounded border border-slate-300 bg-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-600">Passing Gr.</label>
+                <input type="number" step="0.01" id="inNm${i}PG" class="w-full px-2 py-1 rounded border border-slate-300 bg-white font-bold" />
+              </div>
+            </div>
+            <input type="hidden" id="inNm${i}Rerata" />
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+
+      // Populate dropdowns
+      const maungSel = document.getElementById("selMaung");
+      MAUNG_SCHOOLS.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.name;
+        opt.textContent = `${s.name} (PG ${s.passingGrade})`;
+        maungSel.appendChild(opt);
+      });
+      maungSel.addEventListener("change", (e) => {
+        const found = MAUNG_SCHOOLS.find(s => s.name === e.target.value);
+        if (found) {
+          document.getElementById("inMaungName").value = found.name;
+          document.getElementById("inMaungKuota").value = found.kuota;
+          document.getElementById("inMaungPG").value = found.passingGrade.toFixed(2);
+          document.getElementById("inMaungRerata").value = found.rerata.toFixed(2);
+          renderReport();
+        }
+      });
+
+      for (let i = 1; i <= 3; i++) {
+        const sel = document.getElementById(`selNm${i}`);
+        NON_MAUNG_SCHOOLS.forEach(s => {
+          const opt = document.createElement("option");
+          opt.value = s.name;
+          opt.textContent = `${s.name} (PG ${s.passingGrade})`;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener("change", (e) => {
+          const found = NON_MAUNG_SCHOOLS.find(s => s.name === e.target.value);
+          if (found) {
+            document.getElementById(`inNm${i}Name`).value = found.name;
+            document.getElementById(`inNm${i}Kuota`).value = found.kuota;
+            document.getElementById(`inNm${i}PG`).value = found.passingGrade.toFixed(2);
+            document.getElementById(`inNm${i}Rerata`).value = found.rerata.toFixed(2);
+            renderReport();
+          }
+        });
+      }
+    }
+
+    function applyTemplate(key) {
+      const t = TEMPLATES[key] || TEMPLATES.potensi_aljabar;
+      document.getElementById("inName").value = t.name;
+      document.getElementById("inSchool").value = t.school;
+      document.getElementById("inDate").value = new Date().toISOString().split("T")[0];
+
+      document.getElementById("inBag1Score").value = t.bag1Score;
+      document.getElementById("inBag2Score").value = t.bag2Score;
+      document.getElementById("inBag3Score").value = t.bag3Score;
+      document.getElementById("inBag1Note").value = autoDescribeSkill(1, t.bag1Score);
+      document.getElementById("inBag2Note").value = autoDescribeSkill(2, t.bag2Score);
+      document.getElementById("inBag3Note").value = autoDescribeSkill(3, t.bag3Score);
+
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById(`inSmt${i}`).value = t.smt[i - 1];
+      }
+
+      document.getElementById("selMaung").value = t.maung.name;
+      document.getElementById("inMaungName").value = t.maung.name;
+      document.getElementById("inMaungKuota").value = t.maung.kuota;
+      document.getElementById("inMaungPG").value = t.maung.passingGrade.toFixed(2);
+      document.getElementById("inMaungRerata").value = t.maung.rerata.toFixed(2);
+
+      for (let i = 1; i <= 3; i++) {
+        const sch = t.nm[i - 1];
+        document.getElementById(`selNm${i}`).value = sch.name;
+        document.getElementById(`inNm${i}Name`).value = sch.name;
+        document.getElementById(`inNm${i}Kuota`).value = sch.kuota;
+        document.getElementById(`inNm${i}PG`).value = sch.passingGrade.toFixed(2);
+        document.getElementById(`inNm${i}Rerata`).value = sch.rerata.toFixed(2);
+      }
+
+      const radio = document.querySelector(`input[name="inClassGroup"][value="${t.classGroup || '9B'}"]`);
+      if (radio) radio.checked = true;
+      document.getElementById("inClassNote").value = t.classNote || "";
+
+      document.getElementById("inParentNote").value = t.parentNote || "";
+      renderReport();
+    }
+
+    function calculateSchoolProbability(name, pgScore, rerataScore, kuotaNum, total5Smt, tkaTotal200, isMaung) {
+      const bobotRapor = isMaung ? 0.40 : 0.50;
+      const bobotTka = isMaung ? 0.60 : 0.50;
+
+      const modalRapor = +(total5Smt * bobotRapor).toFixed(2);
+      const poinTka = +(tkaTotal200 * bobotTka).toFixed(2);
+      const skorProyeksi = +(modalRapor + poinTka).toFixed(2);
+
+      const pg = Number(pgScore) || 0;
+      const rerata = Number(rerataScore) > 0 ? Number(rerataScore) : +(pg + 3.5).toFixed(2);
+      const kuota = Number(kuotaNum) || 0;
+
+      const sisaPoin = +(pg - modalRapor).toFixed(2);
+      const targetTotalTka = sisaPoin > 0 ? +(sisaPoin / bobotTka).toFixed(1) : 0;
+      const gap = +(skorProyeksi - pg).toFixed(2);
+
+      let prob = 0;
+      if (skorProyeksi >= rerata) {
+        const diff = skorProyeksi - rerata;
+        prob = Math.min(98, Math.round(85 + (diff / 10) * 10));
+      } else if (skorProyeksi >= pg) {
+        const span = rerata - pg;
+        const progress = span > 0 ? (skorProyeksi - pg) / span : 0.5;
+        prob = Math.round(65 + progress * 20);
+      } else {
+        const deficit = pg - skorProyeksi;
+        if (deficit <= 5) {
+          prob = Math.round(65 - (deficit / 5) * 15);
+        } else if (deficit <= 15) {
+          prob = Math.round(50 - ((deficit - 5) / 10) * 25);
+        } else {
+          prob = Math.max(5, Math.round(25 - ((deficit - 15) / 15) * 17));
+        }
+      }
+
+      let statusLabel = "Perlu Akselerasi";
+      let badgeCls = "bg-rose-100 text-rose-800";
+      let barCls = "bg-rose-500";
+      if (prob >= 80) {
+        statusLabel = "Sangat Aman";
+        badgeCls = "bg-emerald-100 text-emerald-800";
+        barCls = "bg-emerald-500";
+      } else if (prob >= 65) {
+        statusLabel = "Peluang Kuat";
+        badgeCls = "bg-blue-100 text-blue-800";
+        barCls = "bg-blue-600";
+      } else if (prob >= 40) {
+        statusLabel = "Realistis Dikejar";
+        badgeCls = "bg-amber-100 text-amber-800";
+        barCls = "bg-amber-500";
+      }
+
+      return { name, kuota, pg, modalRapor, poinTka, skorProyeksi, targetTotalTka, gap, prob, statusLabel, badgeCls, barCls, isMaung };
+    }
+
+    function updateSkillCard(idx, score, note) {
+      const s = Math.min(100, Math.max(0, Number(score) || 0));
+      document.getElementById(`outBag${idx}Score`).textContent = s;
+      document.getElementById(`outBag${idx}Bar`).style.width = `${s}%`;
+      document.getElementById(`outBag${idx}Note`).textContent = note || "-";
+
+      const badge = document.getElementById(`outBag${idx}Badge`);
+      const bar = document.getElementById(`outBag${idx}Bar`);
+      if (s >= 80) {
+        badge.textContent = "Kuat";
+        badge.className = "px-1.5 py-0.5 rounded text-[8px] font-bold bg-emerald-100 text-emerald-800";
+        bar.className = "h-full bg-emerald-500 rounded-full";
+      } else if (s >= 65) {
+        badge.textContent = "Cukup";
+        badge.className = "px-1.5 py-0.5 rounded text-[8px] font-bold bg-amber-100 text-amber-800";
+        bar.className = "h-full bg-amber-500 rounded-full";
+      } else {
+        badge.textContent = "Perlu Penguatan";
+        badge.className = "px-1.5 py-0.5 rounded text-[8px] font-bold bg-rose-100 text-rose-800";
+        bar.className = "h-full bg-rose-500 rounded-full";
+      }
+    }
+
+    function renderReport() {
+      // Kolom 1: Identitas
+      const name = document.getElementById("inName").value.trim() || "Nama Siswa";
+      const school = document.getElementById("inSchool").value.trim() || "-";
+      const date = document.getElementById("inDate").value;
+      document.getElementById("outName").textContent = name;
+      document.getElementById("outSchool").textContent = school;
+      document.getElementById("outDate").textContent = formatDateIndo(date);
+      document.getElementById("outSignStudent").textContent = name;
+
+      // Kolom 2: Kemampuan Dasar
+      const b1 = Number(document.getElementById("inBag1Score").value) || 0;
+      const b2 = Number(document.getElementById("inBag2Score").value) || 0;
+      const b3 = Number(document.getElementById("inBag3Score").value) || 0;
+      const basicAvg = +((b1 + b2 + b3) / 3).toFixed(1);
+      const tkaEst200 = +(basicAvg * 2).toFixed(1);
+
+      document.getElementById("outBasicAvgBadge").textContent = basicAvg.toFixed(1);
+      document.getElementById("outTkaEst").textContent = tkaEst200.toFixed(1);
+
+      updateSkillCard(1, b1, document.getElementById("inBag1Note").value.trim());
+      updateSkillCard(2, b2, document.getElementById("inBag2Note").value.trim());
+      updateSkillCard(3, b3, document.getElementById("inBag3Note").value.trim());
+
+      // Kolom 3: Rapor 5 Semester
+      let total5Smt = 0;
+      for (let i = 1; i <= 5; i++) {
+        const val = Number(document.getElementById(`inSmt${i}`).value) || 0;
+        total5Smt += val;
+        document.getElementById(`outSmt${i}`).textContent = val.toFixed(1);
+      }
+      total5Smt = +total5Smt.toFixed(1);
+      const avg5Smt = +(total5Smt / 5).toFixed(2);
+      document.getElementById("lblTotal5Smt").textContent = total5Smt.toFixed(1);
+      document.getElementById("lblAvg5Smt").textContent = avg5Smt.toFixed(2);
+      document.getElementById("outTotal5Smt").textContent = total5Smt.toFixed(1);
+      document.getElementById("outAvg5Smt").textContent = avg5Smt.toFixed(2);
+
+      // Kolom 4: Target Sekolah (1 MAUNG + 3 Non-MAUNG)
+      const schools = [];
+      schools.push({
+        label: "TARGET MAUNG (60% TKA : 40% Rapor)",
+        ...calculateSchoolProbability(
+          document.getElementById("inMaungName").value.trim() || "Sekolah MAUNG",
+          document.getElementById("inMaungPG").value,
+          document.getElementById("inMaungRerata").value,
+          document.getElementById("inMaungKuota").value,
+          total5Smt,
+          tkaEst200,
+          true
+        )
+      });
+
+      for (let i = 1; i <= 3; i++) {
+        schools.push({
+          label: `NON-MAUNG PILIHAN ${i} (50% TKA : 50% Rapor)`,
+          ...calculateSchoolProbability(
+            document.getElementById(`inNm${i}Name`).value.trim() || `SMA Pilihan ${i}`,
+            document.getElementById(`inNm${i}PG`).value,
+            document.getElementById(`inNm${i}Rerata`).value,
+            document.getElementById(`inNm${i}Kuota`).value,
+            total5Smt,
+            tkaEst200,
+            false
+          )
+        });
+      }
+
+      const schContainer = document.getElementById("outSchoolsContainer");
+      schContainer.innerHTML = schools.map(s => {
+        const cardBorder = s.isMaung ? "border-amber-300 bg-amber-50/30" : "border-slate-200 bg-white";
+        const tagCls = s.isMaung ? "bg-amber-600 text-white" : "bg-slate-800 text-white";
+        const gapSign = s.gap >= 0 ? `+${s.gap}` : `${s.gap}`;
+        const gapColor = s.gap >= 0 ? "text-emerald-700" : "text-rose-700";
+
+        return `
+          <div class="border ${cardBorder} rounded-lg px-3 py-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-1.5 py-0.5 rounded text-[8px] font-bold uppercase tracking-wide shrink-0 ${tagCls}">
+                  ${s.isMaung ? "MAUNG" : "NON-MAUNG"}
+                </span>
+                <span class="text-xs font-display font-extrabold text-slate-900 truncate">${s.name}</span>
+                <span class="text-[9px] text-slate-500 shrink-0">• Kuota: <strong>${s.kuota}</strong></span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="px-2 py-0.5 rounded text-[9px] font-bold ${s.badgeCls}">${s.statusLabel}</span>
+                <span class="text-sm font-display font-extrabold text-slate-900">${s.prob}%</span>
+              </div>
+            </div>
+
+            <div class="mt-1.5 grid grid-cols-5 gap-2 text-[9px] bg-slate-50/80 border border-slate-100 rounded px-2 py-1">
+              <div>
+                <span class="text-slate-500 block">Passing Grade</span>
+                <strong class="text-slate-900 text-[10px]">${s.pg.toFixed(2)}</strong>
+              </div>
+              <div>
+                <span class="text-slate-500 block">Modal Rapor</span>
+                <strong class="text-emerald-700 text-[10px]">${s.modalRapor.toFixed(2)}</strong>
+              </div>
+              <div>
+                <span class="text-slate-500 block">Skor Proyeksi</span>
+                <strong class="text-indigo-700 text-[10px]">${s.skorProyeksi.toFixed(2)}</strong>
+              </div>
+              <div>
+                <span class="text-slate-500 block">Selisih (Gap)</span>
+                <strong class="${gapColor} text-[10px]">${gapSign}</strong>
+              </div>
+              <div>
+                <span class="text-slate-500 block">Target TKA Wajib</span>
+                <strong class="text-slate-900 text-[10px]">${s.targetTotalTka} / 200</strong>
+              </div>
+            </div>
+
+            <div class="mt-1.5 w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="${s.barCls} h-full rounded-full" style="width: ${s.prob}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Kolom 5: Pengkelasan Siswa Semester Depan (9A, 9B, 9C)
+      const selectedClassEl = document.querySelector('input[name="inClassGroup"]:checked');
+      const selectedClass = selectedClassEl ? selectedClassEl.value : "9B";
+      const classNote = document.getElementById("inClassNote").value.trim();
+      document.getElementById("outClassNote").textContent = classNote || "Rekomendasi penempatan kelas belajar";
+
+      const classOptions = [
+        { code: "9A", title: "Kelas 9A", sub: "Akselerasi & Pengayaan HOTS" },
+        { code: "9B", title: "Kelas 9B", sub: "Penguatan Konsep & Strategi" },
+        { code: "9C", title: "Kelas 9C", sub: "Pemantapan Pondasi Dasar" }
+      ];
+      document.getElementById("outClassContainer").innerHTML = classOptions.map(c => {
+        const isActive = c.code === selectedClass;
+        const boxCls = isActive
+          ? "border-cyan-600 bg-cyan-50 ring-1 ring-cyan-600"
+          : "border-slate-200 bg-slate-50/50 opacity-65";
+        const badgeCls = isActive
+          ? "bg-cyan-600 text-white"
+          : "bg-slate-200 text-slate-600";
+        return `
+          <div class="border ${boxCls} rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-display font-extrabold text-slate-900">${c.title}</div>
+              <div class="text-[8.5px] text-slate-600 leading-tight">${c.sub}</div>
+            </div>
+            <span class="px-1.5 py-0.5 rounded text-[8px] font-bold uppercase shrink-0 ${badgeCls}">
+              ${isActive ? "Terpilih" : "Opsi"}
+            </span>
+          </div>
+        `;
+      }).join("");
+
+      // Kolom 6: Catatan Orang Tua
+      const parentNote = document.getElementById("inParentNote").value.trim();
+      const parentBox = document.getElementById("outParentNoteBox");
+      if (parentNote) {
+        parentBox.innerHTML = `<p class="text-[10px] leading-relaxed text-slate-800 whitespace-pre-line">${parentNote.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>`;
+      } else {
+        parentBox.innerHTML = `
+          <div class="space-y-3 pt-1.5">
+            <div class="border-b border-dashed border-slate-300"></div>
+            <div class="border-b border-dashed border-slate-300"></div>
+            <div class="border-b border-dashed border-slate-300"></div>
+          </div>
+        `;
+      }
+    }
+
+    function findSchoolInDb(query, db) {
+      if (!query) return null;
+      const q = query.toLowerCase().replace(/\s+/g, " ").trim();
+      let match = db.find(s => s.name.toLowerCase() === q);
+      if (match) return match;
+      const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const re = new RegExp(`^${escaped}(\\s|$)`, "i");
+      return db.find(s => re.test(s.name)) || null;
+    }
+
+    function parseAndFillQuickPaste(rawText) {
+      const statusEl = document.getElementById("quickPasteStatus");
+      const text = (rawText || "").trim();
+      if (!text) {
+        statusEl.textContent = "Tempelkan data terlebih dahulu.";
+        statusEl.className = "text-[10px] font-medium text-rose-600 truncate";
+        return;
+      }
+
+      const parts = text.split("||");
+      const left = (parts[0] || "").trim();
+      const right = (parts[1] || "").trim();
+
+      const leftMatch = left.match(/^(.*?)\s+(\d+(?:[.,]\d+)?)\s+(\d+(?:[.,]\d+)?)\s+(\d+(?:[.,]\d+)?)\s+(\d+(?:[.,]\d+)?)\s+(\d+(?:[.,]\d+)?)(?:\s+(.*))?$/);
+      if (!leftMatch) {
+        statusEl.textContent = "Format tidak dikenali. Pastikan ada Nama + 5 nilai rapor.";
+        statusEl.className = "text-[10px] font-medium text-rose-600 truncate";
+        return;
+      }
+
+      const studentName = leftMatch[1].trim();
+      const smtScores = [leftMatch[2], leftMatch[3], leftMatch[4], leftMatch[5], leftMatch[6]].map(v => parseFloat(v.replace(",", ".")));
+      const schoolsRaw = (leftMatch[7] || "").trim();
+
+      // Isi Nama & 5 Nilai Rapor
+      document.getElementById("inName").value = studentName;
+      smtScores.forEach((val, i) => {
+        document.getElementById(`inSmt${i + 1}`).value = val;
+      });
+
+      // Parsing Sekolah MAUNG & Non-MAUNG
+      if (schoolsRaw) {
+        let schoolTokens = schoolsRaw.split(/\t+|\s{2,}|[;,]+/).map(s => s.trim()).filter(Boolean);
+        if (schoolTokens.length === 1 && /SMA/i.test(schoolTokens[0])) {
+          const splitBySma = schoolTokens[0].split(/\s+(?=SMA[N]?\s+)/i).map(s => s.trim()).filter(Boolean);
+          if (splitBySma.length > 1) schoolTokens = splitBySma;
+        }
+
+        // Sekolah pertama -> MAUNG
+        if (schoolTokens[0]) {
+          const maungMatch = findSchoolInDb(schoolTokens[0], MAUNG_SCHOOLS);
+          if (maungMatch) {
+            document.getElementById("selMaung").value = maungMatch.name;
+            document.getElementById("inMaungName").value = maungMatch.name;
+            document.getElementById("inMaungKuota").value = maungMatch.kuota;
+            document.getElementById("inMaungPG").value = maungMatch.passingGrade.toFixed(2);
+            document.getElementById("inMaungRerata").value = maungMatch.rerata.toFixed(2);
+          } else {
+            document.getElementById("selMaung").value = "";
+            document.getElementById("inMaungName").value = schoolTokens[0];
+          }
+        }
+
+        // Sekolah berikutnya (1..3) -> Non-MAUNG
+        for (let i = 1; i <= 3; i++) {
+          const rawNm = schoolTokens[i];
+          if (!rawNm) break;
+          const nmMatch = findSchoolInDb(rawNm, NON_MAUNG_SCHOOLS);
+          if (nmMatch) {
+            document.getElementById(`selNm${i}`).value = nmMatch.name;
+            document.getElementById(`inNm${i}Name`).value = nmMatch.name;
+            document.getElementById(`inNm${i}Kuota`).value = nmMatch.kuota;
+            document.getElementById(`inNm${i}PG`).value = nmMatch.passingGrade.toFixed(2);
+            document.getElementById(`inNm${i}Rerata`).value = nmMatch.rerata.toFixed(2);
+          } else {
+            document.getElementById(`selNm${i}`).value = "";
+            document.getElementById(`inNm${i}Name`).value = rawNm;
+          }
+        }
+      }
+
+      // Parsing Kemampuan Dasar (kanan ||)
+      const rightNums = (right.match(/\d+(?:[.,]\d+)?/g) || []).map(v => parseFloat(v.replace(",", ".")));
+      const autoDesc = document.getElementById("autoNoteToggle").checked;
+      [1, 2, 3].forEach((idx, arrIdx) => {
+        if (rightNums[arrIdx] !== undefined && !Number.isNaN(rightNums[arrIdx])) {
+          const clamped = Math.min(100, Math.max(0, rightNums[arrIdx]));
+          document.getElementById(`inBag${idx}Score`).value = clamped;
+          if (autoDesc) {
+            document.getElementById(`inBag${idx}Note`).value = autoDescribeSkill(idx, clamped);
+          }
+        }
+      });
+
+      // Rekomendasi otomatis kelas 9A / 9B / 9C jika 3 nilai tersedia
+      if (rightNums.length >= 3) {
+        const avgBasic = (rightNums[0] + rightNums[1] + rightNums[2]) / 3;
+        const autoClass = avgBasic >= 80 ? "9A" : (avgBasic >= 65 ? "9B" : "9C");
+        const radio = document.querySelector(`input[name="inClassGroup"][value="${autoClass}"]`);
+        if (radio) radio.checked = true;
+      }
+
+      renderReport();
+      statusEl.textContent = `Berhasil mengisi data: ${studentName}`;
+      statusEl.className = "text-[10px] font-semibold text-emerald-700 truncate";
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      buildNonMaungInputs();
+      applyTemplate("potensi_aljabar");
+
+      // Quick Paste Handlers
+      document.getElementById("applyQuickPasteBtn").addEventListener("click", () => {
+        parseAndFillQuickPaste(document.getElementById("quickPasteInput").value);
+      });
+
+      document.getElementById("fillExamplePasteBtn").addEventListener("click", () => {
+        const sample = "Mahatma Dyandra\t96\t97\t96\t97\t97\tSMAN 3 Bandung\tSMAN 8 Bandung || 100%\t100%\t100%";
+        document.getElementById("quickPasteInput").value = sample;
+        parseAndFillQuickPaste(sample);
+      });
+
+      document.getElementById("quickPasteInput").addEventListener("paste", () => {
+        setTimeout(() => {
+          parseAndFillQuickPaste(document.getElementById("quickPasteInput").value);
+        }, 50);
+      });
+
+      // Auto update deskripsi saat skor kemampuan dasar diubah (jika checkbox aktif)
+      [1, 2, 3].forEach(idx => {
+        document.getElementById(`inBag${idx}Score`).addEventListener("input", (e) => {
+          if (document.getElementById("autoNoteToggle").checked) {
+            document.getElementById(`inBag${idx}Note`).value = autoDescribeSkill(idx, Number(e.target.value) || 0);
+          }
+        });
+      });
+
+      // Live re-render pada semua input
+      document.getElementById("inputSidebar").addEventListener("input", renderReport);
+
+      document.getElementById("applyTemplateBtn").addEventListener("click", () => {
+        applyTemplate(document.getElementById("templatePreset").value);
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        applyTemplate("potensi_aljabar");
+      });
+
+      // Toggle Sidebar
+      const sidebar = document.getElementById("inputSidebar");
+      const toggleText = document.getElementById("toggleSidebarText");
+      let visible = true;
+      document.getElementById("toggleSidebarBtn").addEventListener("click", () => {
+        visible = !visible;
+        sidebar.classList.toggle("hidden", !visible);
+        toggleText.textContent = visible ? "Sembunyikan Form" : "Tampilkan Form";
+      });
+
+      // Print / Save PDF
+      document.getElementById("printPdfBtn").addEventListener("click", () => {
+        window.print();
+      });
+    });
+  </script>
+</body>
+</html>
